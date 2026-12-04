@@ -155,7 +155,7 @@ function act(id){
  else if(id==='cp')startGame(cpT);
  else if(id==='menu')toMenu();
  else if(id==='resume'){state='play';lastA=-1;au.play().catch(()=>{})}}
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'||e.code==='ShiftLeft'){if(state==='play')dash();else if(state==='menu')act(menuView==='home'?'playlist':'track');else if(state==='dead'||state==='win')act('retry');else if(state==='pause')act('resume')}});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'||e.code==='ShiftLeft'){if(state==='play')dash();else if(state==='menu')act(menuView==='home'?'playlist':menuView==='tracks'?'track':'back');else if(state==='dead'||state==='win')act('retry');else if(state==='pause')act('resume')}});
 addEventListener('keyup',e=>{keys[e.code]=0});
 function doPause(){if(state==='play'){au.pause();state='pause';joy=null}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)doPause()});
