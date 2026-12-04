@@ -152,8 +152,8 @@ function toMenu(){au.pause();state='menu';menuView='home';fade=1;joy=null}
 
 /* ---------- Lucky Beats: progresión, interfaz y ajustes ---------- */
 const LANG={
- es:{story:'HISTORIA',playlist:'PLAYLIST',options:'OPCIONES',back:'VOLVER',tracks:'LISTA DE CANCIONES',tutorial:'TUTORIAL',lucky:'I’M SO LUCKY',artist:'Lucky Twice',album:'Lucky',world:'HISTORIA',rank:'RANGO',best:'MEJOR',play:'DOBLE TOQUE PARA JUGAR',preview:'SELECCIONA PARA ESCUCHAR',change:'CAMBIAR AUDIO',audio:'AUDIO',volume:'VOLUMEN',vfx:'SONIDOS VFX',language:'IDIOMA',controls:'CONTROLES',resume:'CONTINUAR',restart:'REINICIAR CANCIÓN',leave:'SALIR A PLAYLIST',noPad:'CONECTA UN MANDO PARA CONFIGURAR',connected:'MANDO CONECTADO',tutorialDone:'TUTORIAL COMPLETADO',trackClear:'CANCIÓN COMPLETADA',move:'MUEVE TU CUADRADO',dash:'USA DASH PARA ESQUIVAR',checkpoint:'ATRAVIESA EL CHECKPOINT',finish:'ENTRA EN EL CÍRCULO',press:'PULSA PARA CONTINUAR',locked:'COMPLETA EL TUTORIAL PARA DESBLOQUEAR',storyMap:'MAPA DE HISTORIA',pause:'PAUSA',settings:'AJUSTES',select:'SELECCIONAR',backHint:'CÍRCULO: VOLVER'},
- en:{story:'STORY',playlist:'PLAYLIST',options:'OPTIONS',back:'BACK',tracks:'SONG LIST',tutorial:'TUTORIAL',lucky:'I’M SO LUCKY',artist:'Lucky Twice',album:'Lucky',world:'STORY',rank:'RANK',best:'BEST',play:'DOUBLE TAP TO PLAY',preview:'SELECT TO PREVIEW',change:'CHANGE AUDIO',audio:'AUDIO',volume:'VOLUME',vfx:'SOUND VFX',language:'LANGUAGE',controls:'CONTROLS',resume:'RESUME',restart:'RESTART TRACK',leave:'LEAVE PLAYLIST',noPad:'CONNECT A CONTROLLER TO CONFIGURE',connected:'CONTROLLER CONNECTED',tutorialDone:'TUTORIAL COMPLETED',trackClear:'TRACK CLEAR',move:'MOVE YOUR SQUARE',dash:'USE DASH TO DODGE',checkpoint:'CROSS THE CHECKPOINT',finish:'ENTER THE CIRCLE',press:'PRESS TO CONTINUE',locked:'COMPLETE THE TUTORIAL TO UNLOCK',storyMap:'STORY MAP',pause:'PAUSE',settings:'SETTINGS',select:'SELECT',backHint:'CIRCLE: BACK'}
+ es:{story:'HISTORIA',playlist:'PLAYLIST',options:'OPCIONES',back:'VOLVER',tracks:'LISTA DE CANCIONES',tutorial:'TUTORIAL',lucky:'I’M SO LUCKY',artist:'Lucky Twice',album:'Lucky',world:'HISTORIA',rank:'RANGO',best:'MEJOR',play:'DOBLE TOQUE PARA JUGAR',preview:'SELECCIONA PARA ESCUCHAR',change:'CAMBIAR AUDIO',audio:'AUDIO',volume:'VOLUMEN',vfx:'SONIDOS VFX',language:'IDIOMA',controls:'CONTROLES',resume:'CONTINUAR',restart:'REINICIAR CANCIÓN',leave:'SALIR A PLAYLIST',noPad:'CONECTA UN MANDO PARA CONFIGURAR',connected:'MANDO CONECTADO',tutorialDone:'TUTORIAL COMPLETADO',trackClear:'CANCIÓN COMPLETADA',move:'MUEVE TU CUADRADO',dash:'USA DASH PARA ESQUIVAR',checkpoint:'ATRAVIESA EL CHECKPOINT',finish:'ENTRA EN EL CÍRCULO',press:'PULSA PARA CONTINUAR',locked:'COMPLETA EL TUTORIAL PARA DESBLOQUEAR',storyMap:'MAPA DE HISTORIA',pause:'PAUSA',settings:'AJUSTES',select:'SELECCIONAR',backHint:'CÍRCULO: VOLVER',continue:'CONTINUAR',menu:'MENÚ'},
+ en:{story:'STORY',playlist:'PLAYLIST',options:'OPTIONS',back:'BACK',tracks:'SONG LIST',tutorial:'TUTORIAL',lucky:'I’M SO LUCKY',artist:'Lucky Twice',album:'Lucky',world:'STORY',rank:'RANK',best:'BEST',play:'DOUBLE TAP TO PLAY',preview:'SELECT TO PREVIEW',change:'CHANGE AUDIO',audio:'AUDIO',volume:'VOLUME',vfx:'SOUND VFX',language:'LANGUAGE',controls:'CONTROLS',resume:'RESUME',restart:'RESTART TRACK',leave:'LEAVE PLAYLIST',noPad:'CONNECT A CONTROLLER TO CONFIGURE',connected:'CONTROLLER CONNECTED',tutorialDone:'TUTORIAL COMPLETED',trackClear:'TRACK CLEAR',move:'MOVE YOUR SQUARE',dash:'USE DASH TO DODGE',checkpoint:'CROSS THE CHECKPOINT',finish:'ENTER THE CIRCLE',press:'PRESS TO CONTINUE',locked:'COMPLETE THE TUTORIAL TO UNLOCK',storyMap:'STORY MAP',pause:'PAUSE',settings:'SETTINGS',select:'SELECT',backHint:'CIRCLE: BACK',continue:'CONTINUE',menu:'MENU'}
 };
 let language=ls('lb_language')||'es',masterVol=Math.max(0,Math.min(10,Number(ls('lb_volume')===null?8:ls('lb_volume')))),vfxVol=Math.max(0,Math.min(10,Number(ls('lb_vfx')===null?8:ls('lb_vfx'))));
 let tutorialDone=ls('lb_tutorial_done')==='1',luckyDone=ls('lb_lucky_done')==='1';
@@ -206,7 +206,7 @@ function drawSettingsPanel(x,y,w,h,fromPause){
  }else{
   text(L('controls'),rx+8,y+34,16,'#fff',1,'left');
   if(!gamepadConnected)text(L('noPad'),rx+rw/2,y+105,Math.min(12,rw*.055),'#7e9296');
-  else{const entries=[['confirm','CONFIRM'],['back','BACK'],['dash','DASH'],['pause','PAUSE']];entries.forEach((e,i)=>{const yy=y+82+i*47;text(e[1],rx+8,yy,12,'#fff',1,'left');btns.push({id:'remap_'+e[0],x:rx+rw-110,y:yy-18,w:100,h:30});cx.fillStyle='rgba(255,255,255,.1)';cx.fillRect(rx+rw-110,yy-18,100,30);text(remapAction===e[0]?'PRESS BUTTON':('BUTTON '+padButtons[e[0]]),rx+rw-60,yy+2,10,'#00eaff')})}
+  else{const entries=[['confirm','CONFIRM'],['back','BACK'],['dash','DASH'],['pause','PAUSE']];entries.forEach((e,i)=>{const yy=y+82+i*47;if(i===controlIndex){cx.fillStyle='rgba(0,220,245,.14)';cx.fillRect(rx+2,yy-23,rw-4,38)}text(e[1],rx+8,yy,12,'#fff',1,'left');btns.push({id:'remap_'+e[0],x:rx+rw-110,y:yy-18,w:100,h:30});cx.fillStyle='rgba(255,255,255,.1)';cx.fillRect(rx+rw-110,yy-18,100,30);text(remapAction===e[0]?'PRESS BUTTON':('BUTTON '+padButtons[e[0]]),rx+rw-60,yy+2,10,'#00eaff')})}
  }
 }
 function act(id){
@@ -234,27 +234,29 @@ function act(id){
  else if(id==='continue'){if(levelMode==='tutorial')returnStory();else returnStory()}
 }
 function doPause(){if(state==='play'){au.pause();state='pause';pauseTab='settings';joy=null;stopPreview()}}
-function navigateMenu(dir){
+function navigateMenu(dir,axis){
  if(state==='menu'&&menuView==='home'){const list=tutorialDone?[0,1,2]:[0,2];let ix=list.indexOf(homeIndex);ix=(ix+dir+list.length)%list.length;homeIndex=list[ix]}
  else if(state==='menu'&&menuView==='storymap'){storyIndex=Math.max(0,Math.min(tutorialDone?1:0,storyIndex+dir))}
- else if(state==='pause'){pauseTab=dir<0?'settings':'controls'}
+ else if(state==='pause'){if(axis==='horizontal')pauseTab=dir<0?'settings':'controls';else if(pauseTab==='controls')controlIndex=(controlIndex+dir+4)%4;}
 }
 function confirmMenu(){
  if(state==='menu'&&menuView==='home'){act(homeIndex===0?'story':homeIndex===1?'playlist':'options')}
  else if(state==='menu'&&menuView==='storymap'){act(storyIndex===0?'tutorial':'lucky')}
  else if(state==='menu'&&menuView==='tracks'){act('track')}
  else if(state==='menu'&&menuView==='options'){act('language')}
- else if(state==='pause'){if(pauseTab==='settings')act('resume');else if(gamepadConnected)remapAction='confirm'}
+ else if(state==='pause'){if(pauseTab==='controls'&&gamepadConnected){remapAction=['confirm','back','dash','pause'][controlIndex];remapWaitRelease=true}else if(pauseTab==='settings')act('resume')}
 }
 function pollGamepad(){
  let pads=navigator.getGamepads?navigator.getGamepads():[],pad=null;for(let i=0;i<pads.length;i++)if(pads[i]){pad=pads[i];break}
  gamepadConnected=!!pad;if(!pad){padPrev={};return}
- if(remapAction){for(let i=0;i<pad.buttons.length;i++){if(pad.buttons[i].pressed){padButtons[remapAction]=i;ls('lb_padbuttons',JSON.stringify(padButtons));remapAction=null;break}}return}
+ if(remapAction){if(remapWaitRelease){if(!pad.buttons.some(b=>b.pressed))remapWaitRelease=false;return}for(let i=0;i<pad.buttons.length;i++){if(pad.buttons[i].pressed){padButtons[remapAction]=i;ls('lb_padbuttons',JSON.stringify(padButtons));remapAction=null;break}}return}
  let up=pad.buttons[12]?.pressed||pad.axes[1]<-.65,left=pad.buttons[14]?.pressed||pad.axes[0]<-.65;
  let down=pad.buttons[13]?.pressed||pad.axes[1]>.65,right=pad.buttons[15]?.pressed||pad.axes[0]>.65;
  const pressed=(key,val)=>{const edge=!!val&&!padPrev[key];padPrev[key]=!!val;return edge};
- if(pressed('up',up)||pressed('left',left))navigateMenu(-1);
- if(pressed('down',down)||pressed('right',right))navigateMenu(1);
+ if(pressed('up',up))navigateMenu(-1,'vertical');
+ if(pressed('down',down))navigateMenu(1,'vertical');
+ if(pressed('left',left))navigateMenu(-1,'horizontal');
+ if(pressed('right',right))navigateMenu(1,'horizontal');
  if(pressed('confirm',pad.buttons[padButtons.confirm]?.pressed))confirmMenu();
  if(pressed('back',pad.buttons[padButtons.back]?.pressed)){if(state==='pause'){if(pauseTab==='controls')pauseTab='settings';else act('resume')}else if(state==='menu')act('back')}
  if(pressed('pause',pad.buttons[padButtons.pause]?.pressed)){if(state==='play')doPause();else if(state==='pause')act('resume')}
@@ -419,7 +421,7 @@ function menuScreen(){
   list.forEach((n,i)=>{const active=storyIndex===i;cx.fillStyle=n.open?(active?'#18d7ec':'#087ca8'):'#26383d';cx.beginPath();cx.arc(n.p[0],n.p[1],active?19:14,0,6.283);cx.fill();cx.strokeStyle=n.open?'#8ff7ff':'#526064';cx.lineWidth=3;cx.stroke();if(!n.open){text('×',n.p[0],n.p[1]+6,19,'#87979a')}
    text(n.name,n.p[0],n.p[1]-34,compact?12:17,n.open?'#fff':'#718185');btns.push({id:n.id,x:n.p[0]-42,y:n.p[1]-42,w:84,h:84,disabled:!n.open})});
   let player=storyIndex===1&&tutorialDone?lucky:tut,travel=storyTravel?Math.min(1,(performance.now()-storyTravelAt)/1700):1;
-  if(storyTravel){const u=ease(travel);player=[tut[0]+(lucky[0]-tut[0])*u,tut[1]+(lucky[1]-tut[1])*u];if(travel>=1)storyTravel=false}
+  if(storyTravel){const u=ease(travel),lens=[];let total=0;for(let k=0;k<path.length-1;k++){const len=Math.hypot(path[k+1][0]-path[k][0],path[k+1][1]-path[k][1]);lens.push(len);total+=len}let d=u*total;for(let k=0;k<lens.length;k++){if(d<=lens[k]||k===lens.length-1){const q=lens[k]?d/lens[k]:1;player=[path[k][0]+(path[k+1][0]-path[k][0])*q,path[k][1]+(path[k+1][1]-path[k][1])*q];break}d-=lens[k]}if(travel>=1)storyTravel=false}
   cx.save();cx.translate(player[0]+Math.sin(t*3)*3,player[1]-Math.sin(travel*Math.PI)*24);cx.rotate(t*.8+(storyTravel&&travel<1?travel*Math.PI*1.5:0));cx.fillStyle='#00eaff';cx.fillRect(-10,-10,20,20);cx.restore();
   text(tutorialDone?'TUTORIAL  ✓     LUCKY':'TUTORIAL  →  LUCKY',W*.5,H*.88,compact?12:15,'#6fb4c0');
   btn('back',L('back'),W*.08,H*.09,compact?100:135,42,false);
@@ -478,7 +480,7 @@ function draw(){
    cx.fillStyle='#00eaff';cx.fillRect(x-9,y-9,18,18);
    if(winT>2.2){const cell=34,cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){const delay=((xx*7+yy*11)%17)/35,alpha=Math.max(0,Math.min(1,(winT-1.1-delay)*1.4));if(alpha>0){cx.globalAlpha=alpha;cx.fillStyle=((xx+yy)%3===0)?'#b9f7ff':'#fff';cx.fillRect(xx*cell,yy*cell,cell+1,cell+1)}}cx.globalAlpha=1;}
   }
-  if(state==='win'){cx.fillStyle='rgba(0,0,0,.84)';cx.fillRect(0,0,W,H);text(levelMode==='tutorial'?L('tutorialDone'):L('trackClear'),W/2,H*.39,Math.min(48,W*.07),'#00eaff');text(L('press'),W/2,H*.47,15,'#b9dce1');if(winT>1)row([['continue',L('continue')],['menu',L('leave')]],H*.58,230,60);}
+  if(state==='win'){cx.fillStyle='rgba(0,0,0,.84)';cx.fillRect(0,0,W,H);text(levelMode==='tutorial'?L('tutorialDone'):L('trackClear'),W/2,H*.39,Math.min(48,W*.07),'#00eaff');text(L('press'),W/2,H*.47,15,'#b9dce1');if(winT>1)row([['continue',L('continue')],['menu',L('menu')]],H*.58,230,60);}
  }
  cx.restore();
  if(flash>0){cx.fillStyle='rgba(255,255,255,'+flash+')';cx.fillRect(0,0,W,H)}
