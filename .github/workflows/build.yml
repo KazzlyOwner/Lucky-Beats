@@ -25,7 +25,7 @@ jobs:
 
       - name: Check embedded game JavaScript
         run: |
-          node -e "const fs=require('fs'); const html=fs.readFileSync('app/src/main/assets/index.html','utf8'); const match=html.match(/<script>([\\s\\S]*)<\\/script>/); if(!match) throw new Error('Inline game script not found'); new Function(match[1]); console.log('Game JavaScript syntax OK');"
+          node -e "const fs=require('fs'); const html=fs.readFileSync('app/src/main/assets/index.html','utf8'); const re=/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi; let m,n=0; while((m=re.exec(html))!==null){new Function(m[1]);n++;} if(!n) throw new Error('Inline game scripts not found'); console.log(n+' inline game scripts syntax OK');"
 
       - name: Build APK
         run: gradle assembleDebug --no-daemon
