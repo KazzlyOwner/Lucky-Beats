@@ -243,7 +243,7 @@ function confirmMenu(){
  if(state==='menu'&&menuView==='home'){act(homeIndex===0?'story':homeIndex===1?'playlist':'options')}
  else if(state==='menu'&&menuView==='storymap'){act(storyIndex===0?'tutorial':'lucky')}
  else if(state==='menu'&&menuView==='tracks'){act('track')}
- else if(state==='menu'&&menuView==='options'){act('language')}
+ else if(state==='menu'&&menuView==='options'){act('pause_settings')}
  else if(state==='pause'){if(pauseTab==='controls'&&gamepadConnected){remapAction=['confirm','back','dash','pause'][controlIndex];remapWaitRelease=true}else if(pauseTab==='settings')act('resume')}
 }
 function pollGamepad(){
@@ -267,15 +267,17 @@ try{const saved=JSON.parse(ls('lb_padbuttons')||'null');if(saved)padButtons=Obje
 addEventListener('keydown',e=>{
  if(e.code==='Escape'||e.code==='Backspace'){if(state==='play')doPause();else if(state==='pause'){if(pauseTab==='controls')pauseTab='settings';else act('resume')}else if(state==='menu')act('back');return}
  keys[e.code]=1;
- if(state==='menu'&&(e.code==='ArrowDown'||e.code==='ArrowRight'))navigateMenu(1);
- if(state==='menu'&&(e.code==='ArrowUp'||e.code==='ArrowLeft'))navigateMenu(-1);
- if(e.code==='Enter'||e.code==='Space'){if(state==='play')dash();else if(state==='menu')confirmMenu();else if(state==='pause')act('resume');else if(state==='win')act('continue')}
+ if(e.code==='ArrowDown')navigateMenu(1,'vertical');
+ if(e.code==='ArrowUp')navigateMenu(-1,'vertical');
+ if(e.code==='ArrowRight')navigateMenu(1,'horizontal');
+ if(e.code==='ArrowLeft')navigateMenu(-1,'horizontal');
+ if(e.code==='Enter'||e.code==='Space'){if(state==='play')dash();else if(state==='menu')confirmMenu();else if(state==='pause'){if(pauseTab==='controls')confirmMenu();else act('resume')}else if(state==='win')act('continue')}
  if(e.code==='KeyP'&&state==='play')doPause();
 });
 addEventListener('keyup',e=>{keys[e.code]=0});
 
 
-function doPause(){if(state==='play'){au.pause();state='pause';joy=null}}
+function doPause(){if(state==='play'){au.pause();state='pause';pauseTab='settings';joy=null;stopPreview()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)doPause()});
 addEventListener('blur',doPause);
 function joyVec(){if(!joy)return null;const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.hypot(dx,dy),m=Math.min(l/JR,1);if(m<.12)return[0,0];return[dx/l*m,dy/l*m]}
@@ -298,7 +300,7 @@ function boom(n,sp){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.3+Math.
 function calcCp(){let s=0;for(const q of SECS)if(q.s>0&&q.t!=='out'&&q.s<=songT-3)s=q.s;cpT=s>0?Math.max(0,s-2):0}
 function hurt(){pl.pieces--;const i=LOSE[3-pl.pieces];if(i!==undefined)slots[i]=0;
  const a=Math.random()*6.283;debris.push({x:pl.x,y:pl.y,vx:Math.cos(a)*320,vy:Math.sin(a)*320,l:1.2,s:9,r:0,big:true});boom(14,360);shake=.4;flash=.35;sfx('hit');try{if(vibrationOn&&navigator.vibrate)navigator.vibrate(70)}catch(e){}
- if(pl.pieces<=0){for(let k=0;k<4;k++){const aa=k*1.57+.6;debris.push({x:pl.x,y:pl.y,vx:Math.cos(aa)*380,vy:Math.sin(aa)*380,l:1.4,s:9,r:k,big:true})}boom(30,520);state='dead';deadT=0;au.pause();joy=null;pct=Math.min(songT/DUR,1);calcCp();
+ if(pl.pieces<=0){for(let k=0;k<4;k++){const aa=k*1.57+.6;debris.push({x:pl.x,y:pl.y,vx:Math.cos(aa)*380,vy:Math.sin(aa)*380,l:1.4,s:9,r:k,big:true})}boom(30,520);state='dead';deadT=0;au.pause();joy=null;pct=Math.min(songT/DUR,1);if(cpT<=0)calcCp();
   if(!isPractice&&pct>best){best=pct;ls('lb_best',String(best))}}
  else pl.inv=1.4}
 
