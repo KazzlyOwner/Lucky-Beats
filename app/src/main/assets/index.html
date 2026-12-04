@@ -176,7 +176,8 @@ function previewTrack(){if(!haveMusic){fin.click();return}trackPreview=true;au.v
 function stopPreview(){if(trackPreview){au.pause();trackPreview=false;applyAudio()}}
 function enterLevel(mode){stopPreview();if(!haveMusic){fin.click();return}startGame(0,mode)}
 function menuHome(){stopPreview();state='menu';menuView='home';fade=1;joy=null}
-function returnStory(){stopPreview();state='menu';menuView='storymap';fade=1}
+let storyTravel=false,storyTravelAt=0;
+function returnStory(){stopPreview();state='menu';menuView='storymap';fade=1;if(tutorialDone){storyTravel=true;storyTravelAt=performance.now()}}
 function setLanguage(){language=language==='es'?'en':'es';ls('lb_language',language)}
 function volumeBar(x,y,w,val,id){
  const gap=4,cell=(w-gap*9)/10;
@@ -193,18 +194,20 @@ function drawSettingsPanel(x,y,w,h,fromPause){
  const sideW=fromPause?w*.34:w*.27,rx=x+sideW+22,rw=w-sideW-38;
  cx.fillStyle='rgba(3,24,30,.92)';rr(x,y,sideW,h,8);cx.fill();
  cx.fillStyle='#087da9';rr(x,y,sideW,h,8);cx.fill();
- text(L('settings'),x+sideW/2,y+43,23,'#fff');
- text(L('controls'),x+sideW/2,y+91,19,gamepadConnected?'#fff':'#829397');
- if(!gamepadConnected){cx.strokeStyle='rgba(255,255,255,.22)';cx.beginPath();cx.moveTo(x+18,y+112);cx.lineTo(x+sideW-18,y+112);cx.stroke();text('— — — — —',x+sideW/2,y+139,12,'#a8b7ba');}
+ btns.push({id:'pause_settings',x:x+12,y:y+20,w:sideW-24,h:43});cx.fillStyle=pauseTab==='settings'?'rgba(255,255,255,.18)':'transparent';cx.fillRect(x+12,y+20,sideW-24,43);text(L('settings'),x+sideW/2,y+48,20,'#fff');
+ btns.push({id:'pause_controls',x:x+12,y:y+70,w:sideW-24,h:43,disabled:!gamepadConnected});cx.fillStyle=pauseTab==='controls'?'rgba(255,255,255,.18)':'transparent';cx.fillRect(x+12,y+70,sideW-24,43);text(L('controls'),x+sideW/2,y+98,18,gamepadConnected?'#fff':'#829397');
+ if(!gamepadConnected){cx.strokeStyle='rgba(255,255,255,.22)';cx.beginPath();cx.moveTo(x+18,y+119);cx.lineTo(x+sideW-18,y+119);cx.stroke();text('— — — — —',x+sideW/2,y+145,12,'#a8b7ba');}
  cx.strokeStyle='rgba(255,255,255,.45)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x+18,y+h-145);cx.lineTo(x+sideW-18,y+h-145);cx.stroke();
- const nav=[['resume',L('resume')],['restart',L('restart')],['leave',L('leave')]];
- nav.forEach((q,i)=>{const yy=y+h-125+i*39;btns.push({id:q[0],x:x+10,y:yy-22,w:sideW-20,h:34});text(q[1],x+sideW/2,yy,Math.min(15,sideW*.095),'#fff')});
- text(L('audio'),rx+8,y+34,18,'#fff',1,'left');text(L('volume'),rx+8,y+70,13,'#9fc4ca',1,'left');volumeBar(rx+8,y+82,rw-18,masterVol,'master');
- text(L('vfx'),rx+8,y+135,13,'#9fc4ca',1,'left');volumeBar(rx+8,y+147,rw-18,vfxVol,'vfx');
- text(L('language'),rx+8,y+207,13,'#9fc4ca',1,'left');btns.push({id:'language',x:rx+8,y:y+218,w:rw-18,h:38});cx.fillStyle='rgba(255,255,255,.08)';rr(rx+8,y+218,rw-18,38,5);cx.fill();text(language==='es'?'ESPAÑOL':'ENGLISH',rx+rw/2,y+243,15,'#fff');
- text(L('controls'),rx+8,y+285,13,'#9fc4ca',1,'left');
- if(!gamepadConnected)text(L('noPad'),rx+rw/2,y+320,Math.min(12,rw*.055),'#7e9296');
- else{const entries=[['confirm','CONFIRM'],['back','BACK'],['dash','DASH'],['pause','PAUSE']];entries.forEach((e,i)=>{const yy=y+310+i*32;text(e[1],rx+8,yy,12,'#fff',1,'left');btns.push({id:'remap_'+e[0],x:rx+rw-110,y:yy-18,w:100,h:25});cx.fillStyle='rgba(255,255,255,.1)';cx.fillRect(rx+rw-110,yy-18,100,25);text(remapAction===e[0]?'PRESS BUTTON':('BUTTON '+padButtons[e[0]]),rx+rw-60,yy,10,'#00eaff')})}
+ if(fromPause){const nav=[['resume',L('resume')],['restart',L('restart')],['leave',L('leave')]];nav.forEach((q,i)=>{const yy=y+h-125+i*39;btns.push({id:q[0],x:x+10,y:yy-22,w:sideW-20,h:34});text(q[1],x+sideW/2,yy,Math.min(15,sideW*.095),'#fff')});}
+ if(pauseTab==='settings'){
+  text(L('audio'),rx+8,y+34,18,'#fff',1,'left');text(L('volume'),rx+8,y+70,13,'#9fc4ca',1,'left');volumeBar(rx+8,y+82,rw-18,masterVol,'master');
+  text(L('vfx'),rx+8,y+135,13,'#9fc4ca',1,'left');volumeBar(rx+8,y+147,rw-18,vfxVol,'vfx');
+  text(L('language'),rx+8,y+207,13,'#9fc4ca',1,'left');btns.push({id:'language',x:rx+8,y:y+218,w:rw-18,h:38});cx.fillStyle='rgba(255,255,255,.08)';rr(rx+8,y+218,rw-18,38,5);cx.fill();text(language==='es'?'ESPAÑOL':'ENGLISH',rx+rw/2,y+243,15,'#fff');
+ }else{
+  text(L('controls'),rx+8,y+34,16,'#fff',1,'left');
+  if(!gamepadConnected)text(L('noPad'),rx+rw/2,y+105,Math.min(12,rw*.055),'#7e9296');
+  else{const entries=[['confirm','CONFIRM'],['back','BACK'],['dash','DASH'],['pause','PAUSE']];entries.forEach((e,i)=>{const yy=y+82+i*47;text(e[1],rx+8,yy,12,'#fff',1,'left');btns.push({id:'remap_'+e[0],x:rx+rw-110,y:yy-18,w:100,h:30});cx.fillStyle='rgba(255,255,255,.1)';cx.fillRect(rx+rw-110,yy-18,100,30);text(remapAction===e[0]?'PRESS BUTTON':('BUTTON '+padButtons[e[0]]),rx+rw-60,yy+2,10,'#00eaff')})}
+ }
 }
 function act(id){
  if(id==='story'){menuView='storymap';storyIndex=0}
@@ -215,6 +218,8 @@ function act(id){
  else if(id==='song'){fin.click()}
  else if(id==='vibration'){vibrationOn=!vibrationOn;ls('lb_vibration',vibrationOn?'1':'0')}
  else if(id==='language')setLanguage();
+ else if(id==='pause_settings')pauseTab='settings';
+ else if(id==='pause_controls'&&gamepadConnected)pauseTab='controls';
  else if(id.startsWith('master_')){masterVol=Number(id.split('_')[1]);ls('lb_volume',masterVol);applyAudio()}
  else if(id.startsWith('vfx_')){vfxVol=Number(id.split('_')[1]);ls('lb_vfx',vfxVol)}
  else if(id.startsWith('remap_')&&gamepadConnected)remapAction=id.slice(6);
@@ -251,14 +256,14 @@ function pollGamepad(){
  if(pressed('up',up)||pressed('left',left))navigateMenu(-1);
  if(pressed('down',down)||pressed('right',right))navigateMenu(1);
  if(pressed('confirm',pad.buttons[padButtons.confirm]?.pressed))confirmMenu();
- if(pressed('back',pad.buttons[padButtons.back]?.pressed)){if(state==='pause')act('resume');else if(state==='menu')act('back')}
+ if(pressed('back',pad.buttons[padButtons.back]?.pressed)){if(state==='pause'){if(pauseTab==='controls')pauseTab='settings';else act('resume')}else if(state==='menu')act('back')}
  if(pressed('pause',pad.buttons[padButtons.pause]?.pressed)){if(state==='play')doPause();else if(state==='pause')act('resume')}
  if(state==='play'&&pad.buttons[padButtons.dash]?.pressed)dash();
  if(state==='play'){const ax=pad.axes[0]||0,ay=pad.axes[1]||0;keys.ArrowLeft=ax<-.2;keys.ArrowRight=ax>.2;keys.ArrowUp=ay<-.2;keys.ArrowDown=ay>.2}
 }
 try{const saved=JSON.parse(ls('lb_padbuttons')||'null');if(saved)padButtons=Object.assign(padButtons,saved)}catch(e){}
 addEventListener('keydown',e=>{
- if(e.code==='Escape'||e.code==='Backspace'){if(state==='play')doPause();else if(state==='pause')act('resume');else if(state==='menu')act('back');return}
+ if(e.code==='Escape'||e.code==='Backspace'){if(state==='play')doPause();else if(state==='pause'){if(pauseTab==='controls')pauseTab='settings';else act('resume')}else if(state==='menu')act('back');return}
  keys[e.code]=1;
  if(state==='menu'&&(e.code==='ArrowDown'||e.code==='ArrowRight'))navigateMenu(1);
  if(state==='menu'&&(e.code==='ArrowUp'||e.code==='ArrowLeft'))navigateMenu(-1);
@@ -413,7 +418,9 @@ function menuScreen(){
   const list=[{id:'tutorial',p:tut,name:L('tutorial'),open:true},{id:'lucky',p:lucky,name:'I’M SO LUCKY',open:tutorialDone}];
   list.forEach((n,i)=>{const active=storyIndex===i;cx.fillStyle=n.open?(active?'#18d7ec':'#087ca8'):'#26383d';cx.beginPath();cx.arc(n.p[0],n.p[1],active?19:14,0,6.283);cx.fill();cx.strokeStyle=n.open?'#8ff7ff':'#526064';cx.lineWidth=3;cx.stroke();if(!n.open){text('×',n.p[0],n.p[1]+6,19,'#87979a')}
    text(n.name,n.p[0],n.p[1]-34,compact?12:17,n.open?'#fff':'#718185');btns.push({id:n.id,x:n.p[0]-42,y:n.p[1]-42,w:84,h:84,disabled:!n.open})});
-  const player=storyIndex===1&&tutorialDone?lucky:tut;cx.save();cx.translate(player[0]+Math.sin(t*3)*3,player[1]);cx.rotate(t*.8);cx.fillStyle='#00eaff';cx.fillRect(-10,-10,20,20);cx.restore();
+  let player=storyIndex===1&&tutorialDone?lucky:tut,travel=storyTravel?Math.min(1,(performance.now()-storyTravelAt)/1700):1;
+  if(storyTravel){const u=ease(travel);player=[tut[0]+(lucky[0]-tut[0])*u,tut[1]+(lucky[1]-tut[1])*u];if(travel>=1)storyTravel=false}
+  cx.save();cx.translate(player[0]+Math.sin(t*3)*3,player[1]-Math.sin(travel*Math.PI)*24);cx.rotate(t*.8+(storyTravel&&travel<1?travel*Math.PI*1.5:0));cx.fillStyle='#00eaff';cx.fillRect(-10,-10,20,20);cx.restore();
   text(tutorialDone?'TUTORIAL  ✓     LUCKY':'TUTORIAL  →  LUCKY',W*.5,H*.88,compact?12:15,'#6fb4c0');
   btn('back',L('back'),W*.08,H*.09,compact?100:135,42,false);
  }else if(menuView==='tracks'){
