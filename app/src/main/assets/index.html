@@ -177,7 +177,7 @@ function stopPreview(){if(trackPreview){au.pause();trackPreview=false;applyAudio
 function enterLevel(mode){stopPreview();if(!haveMusic){fin.click();return}startGame(0,mode)}
 function menuHome(){stopPreview();state='menu';menuView='home';fade=1;joy=null}
 let storyTravel=false,storyTravelAt=0;
-function returnStory(){stopPreview();state='menu';menuView='storymap';fade=1;if(tutorialDone){storyTravel=true;storyTravelAt=performance.now()}}
+function returnStory(){stopPreview();state='menu';menuView='storymap';fade=1;if(tutorialDone){storyIndex=1;storyTravel=true;storyTravelAt=performance.now()}}
 function setLanguage(){language=language==='es'?'en':'es';ls('lb_language',language)}
 function volumeBar(x,y,w,val,id){
  const gap=4,cell=(w-gap*9)/10;
