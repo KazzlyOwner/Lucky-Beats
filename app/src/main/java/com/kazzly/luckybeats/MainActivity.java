@@ -12,7 +12,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 
 public class MainActivity extends Activity {
-    private static final int REQ_MUSIC = 7;
+    private static final int REQ_FILE = 7;
     private WebView web;
     private ValueCallback<Uri[]> chooserCb;
 
@@ -35,11 +35,13 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView w, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (chooserCb != null) chooserCb.onReceiveValue(null);
                 chooserCb = cb;
+                String[] acc = p != null ? p.getAcceptTypes() : null;
+                boolean audio = acc != null && acc.length > 0 && acc[0] != null && acc[0].startsWith("audio");
                 Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
-                i.setType("audio/*");
+                i.setType(audio ? "audio/*" : "*/*");
                 try {
-                    startActivityForResult(Intent.createChooser(i, "Elegir canción"), REQ_MUSIC);
+                    startActivityForResult(Intent.createChooser(i, "Elegir archivo"), REQ_FILE);
                 } catch (Exception e) {
                     chooserCb = null;
                     return false;
@@ -52,7 +54,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
-        if (req == REQ_MUSIC && chooserCb != null) {
+        if (req == REQ_FILE && chooserCb != null) {
             Uri[] r = null;
             if (res == RESULT_OK && data != null && data.getData() != null) {
                 r = new Uri[]{data.getData()};
