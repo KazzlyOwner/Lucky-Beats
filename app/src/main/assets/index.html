@@ -31,7 +31,6 @@ async function idbSet(b){try{const d=await idb();await new Promise((res,rej)=>{c
 function setMusic(b){if(au._u)URL.revokeObjectURL(au._u);au._u=URL.createObjectURL(b);au.src=au._u;au.load();haveMusic=true}
 au.addEventListener('loadedmetadata',()=>{badSong=Math.abs(au.duration-DUR)>5});
 idbGet().then(b=>{if(b)setMusic(b)});
-applyAudio();
 fin.onchange=async()=>{const f=fin.files[0];if(!f)return;await idbSet(f);setMusic(f);fin.value=''};
 
 /* ---------- subtítulos (.lrc / .srt que elige el jugador) ---------- */
@@ -157,11 +156,11 @@ const LANG={
  es:{story:'HISTORIA',playlist:'PLAYLIST',options:'OPCIONES',back:'VOLVER',tracks:'LISTA DE CANCIONES',tutorial:'TUTORIAL',lucky:'I’M SO LUCKY',artist:'Lucky Twice',album:'Lucky',world:'HISTORIA',rank:'RANGO',best:'MEJOR',play:'DOBLE TOQUE PARA JUGAR',preview:'SELECCIONA PARA ESCUCHAR',change:'CAMBIAR AUDIO',audio:'AUDIO',volume:'VOLUMEN',vfx:'SONIDOS VFX',language:'IDIOMA',controls:'CONTROLES',resume:'CONTINUAR',restart:'REINICIAR CANCIÓN',leave:'SALIR A PLAYLIST',noPad:'CONECTA UN MANDO PARA CONFIGURAR',connected:'MANDO CONECTADO',tutorialDone:'TUTORIAL COMPLETADO',trackClear:'CANCIÓN COMPLETADA',move:'MUEVE TU CUADRADO',dash:'USA DASH PARA ESQUIVAR',checkpoint:'ATRAVIESA EL CHECKPOINT',finish:'ENTRA EN EL CÍRCULO',press:'PULSA PARA CONTINUAR',locked:'COMPLETA EL TUTORIAL PARA DESBLOQUEAR',storyMap:'MAPA DE HISTORIA',pause:'PAUSA',settings:'AJUSTES',select:'SELECCIONAR',backHint:'CÍRCULO: VOLVER',continue:'CONTINUAR',menu:'MENÚ'},
  en:{story:'STORY',playlist:'PLAYLIST',options:'OPTIONS',back:'BACK',tracks:'SONG LIST',tutorial:'TUTORIAL',lucky:'I’M SO LUCKY',artist:'Lucky Twice',album:'Lucky',world:'STORY',rank:'RANK',best:'BEST',play:'DOUBLE TAP TO PLAY',preview:'SELECT TO PREVIEW',change:'CHANGE AUDIO',audio:'AUDIO',volume:'VOLUME',vfx:'SOUND VFX',language:'LANGUAGE',controls:'CONTROLS',resume:'RESUME',restart:'RESTART TRACK',leave:'LEAVE PLAYLIST',noPad:'CONNECT A CONTROLLER TO CONFIGURE',connected:'CONTROLLER CONNECTED',tutorialDone:'TUTORIAL COMPLETED',trackClear:'TRACK CLEAR',move:'MOVE YOUR SQUARE',dash:'USE DASH TO DODGE',checkpoint:'CROSS THE CHECKPOINT',finish:'ENTER THE CIRCLE',press:'PRESS TO CONTINUE',locked:'COMPLETE THE TUTORIAL TO UNLOCK',storyMap:'STORY MAP',pause:'PAUSE',settings:'SETTINGS',select:'SELECT',backHint:'CIRCLE: BACK',continue:'CONTINUE',menu:'MENU'}
 };
-let language=ls('lb_language')||'es',masterVol=Math.max(0,Math.min(10,Number(ls('lb_volume')===null?8:ls('lb_volume')))),vfxVol=Math.max(0,Math.min(10,Number(ls('lb_vfx')===null?8:ls('lb_vfx'))));
+let language=ls('lb_language')||'es',masterVol=Math.max(0,Math.min(10,Number(ls('lb_volume')===null?8:ls('lb_volume')))),vfxVol=Math.max(0,Math.min(10,Number(ls('lb_vfx')===null?8:ls('lb_vfx'))));applyAudio();
 let tutorialDone=ls('lb_tutorial_done')==='1',luckyDone=ls('lb_lucky_done')==='1';
 let levelMode='lucky',pauseTab='settings',homeIndex=0,storyIndex=0,trackPreview=false,lastTrackTap=0;
 let finishTarget=null,finishTriggered=false,cpLine=null,cpMarks=[],tutorialHint='',tutorialHintAlpha=0;
-let audioCtx=null,gamepadConnected=false,padPrev={},padButtons={confirm:0,back:1,dash:2,pause:9},remapAction=null,menuCursor=0;
+let audioCtx=null,gamepadConnected=false,padPrev={},padButtons={confirm:0,back:1,dash:2,pause:9},remapAction=null,menuCursor=0,controlIndex=0,remapWaitRelease=false;
 function L(k){return (LANG[language]||LANG.es)[k]||k}
 function sfx(kind){
  if(vfxVol<=0)return;
@@ -259,6 +258,7 @@ function pollGamepad(){
  if(pressed('down',down))navigateMenu(1,'vertical');
  if(pressed('left',left))navigateMenu(-1,'horizontal');
  if(pressed('right',right))navigateMenu(1,'horizontal');
+
  if(pressed('confirm',pad.buttons[padButtons.confirm]?.pressed))confirmMenu();
  if(pressed('back',pad.buttons[padButtons.back]?.pressed)){if(state==='pause'){if(pauseTab==='controls')pauseTab='settings';else act('resume')}else if(state==='menu')act('back')}
  if(pressed('pause',pad.buttons[padButtons.pause]?.pressed)){if(state==='play')doPause();else if(state==='pause')act('resume')}
